@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Incidencias{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Incidencias (bugs)</h1><a class="boton" href="{% url 'incidencias:reportar' %}">+ Reportar</a></div>
+<form method="get" class="filtros"><select name="estado"><option value="">Todos los estados</option>{% for v, t in estados %}<option value="{{ v }}" {% if v == estado %}selected{% endif %}>{{ t }}</option>{% endfor %}</select><button>Filtrar</button></form>
+<div class="tabla-scroll"><table><tr><th>#</th><th>Fecha</th><th>Título</th><th>Estado</th><th>Reportó</th></tr>
+{% for i in incidencias %}<tr><td>{{ i.pk }}</td><td>{{ i.fecha|date:"d-m-Y H:i" }}</td><td><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.titulo }}</a></td><td>{{ i.get_estado_display }}</td><td>{{ i.reportado_por.username|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="5">Sin incidencias.</td></tr>{% endfor %}</table></div>
+{% endblock %}

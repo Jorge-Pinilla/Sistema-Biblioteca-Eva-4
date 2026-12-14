@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo ejemplar{% endblock %}
+{% block contenido %}
+<section class="panel angosto"><h1>Nuevo ejemplar</h1><p>{{ titulo.nombre }} ({{ titulo.isbn }})</p>
+<form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Agregar</button></form></section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Catálogo</h1>{% if user.is_authenticated and user.es_personal %}<a class="boton" href="{% url 'catalogo:titulo_crear' %}">+ Nuevo título</a>{% endif %}</div>
+<form method="get" class="filtros">
+  {% for campo in form %}<input type="search" name="{{ campo.html_name }}" value="{{ campo.value|default:'' }}" placeholder="{{ campo.label }}" maxlength="100">{% endfor %}
+  <button type="submit">Buscar</button>
+</form>
+{% if form.errors %}<p class="mensaje error">Revise los filtros ingresados.</p>{% endif %}
+<div class="tabla-scroll"><table>
+  <tr><th>Título</th><th>Autor</th><th>Categoría</th><th>ISBN</th><th>Disponibles</th></tr>
+  {% for t in pagina %}
+  <tr><td><a href="{% url 'catalogo:titulo_detalle' t.pk %}">{{ t.nombre }}</a></td><td>{{ t.autor }}</td><td>{{ t.categoria }}</td><td>{{ t.isbn }}</td>
+  <td>{% if t.n_disponibles %}<span class="etiqueta verde">{{ t.n_disponibles }} de {{ t.n_ejemplares }}</span>{% else %}<span class="etiqueta gris">0 de {{ t.n_ejemplares }}</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">No se encontraron libros.</td></tr>{% endfor %}
+</table></div>
+{% include "parciales/paginacion.html" %}
+{% endblock %}

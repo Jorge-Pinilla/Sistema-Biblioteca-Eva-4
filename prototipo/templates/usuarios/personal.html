@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Personal{% endblock %}
+{% block contenido %}
+<h1>Cuentas del personal</h1>
+<div class="dos-columnas">
+<div class="tabla-scroll"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr>
+{% for u in personal %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.get_rol_display }}</td><td>{% if u.is_active %}Activa{% else %}Desactivada{% endif %}</td>
+<td>{% if u != user %}<form method="post" action="{% url 'usuarios:personal_estado' u.pk %}">{% csrf_token %}<button class="chico {% if u.is_active %}peligro{% endif %}">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}</td></tr>
+{% endfor %}</table></div>
+<section class="panel"><h2>Nueva cuenta</h2><form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Crear</button></form></section>
+</div>
+{% endblock %}

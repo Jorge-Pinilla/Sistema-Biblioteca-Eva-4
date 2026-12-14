@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block titulo %}Error 500{% endblock %}
+{% block contenido %}
+<section class="error-pagina"><h1>Error 500</h1><p>Ocurrió un error inesperado. El equipo fue notificado; intente nuevamente más tarde.</p><a class="boton" href="{% url 'inicio' %}">Volver al inicio</a></section>
+{% endblock %}

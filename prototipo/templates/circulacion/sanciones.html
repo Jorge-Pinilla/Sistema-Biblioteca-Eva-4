@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Sanciones{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Sanciones</h1><a class="boton secundario" href="{% url 'circulacion:notificaciones' %}">Notificaciones</a></div>
+<h2>Multas pendientes</h2>
+<div class="tabla-scroll"><table><tr><th>Socio</th><th>Título</th><th>Días atraso</th><th>Monto</th><th></th></tr>
+{% for m in multas %}<tr><td>{{ m.socio.usuario.get_full_name }}</td><td>{{ m.prestamo.ejemplar.titulo.nombre }}</td><td>{{ m.dias_atraso }}</td><td>${{ m.monto }}</td>
+<td><form method="post" action="{% url 'circulacion:multa_pagar' m.pk %}">{% csrf_token %}<button class="chico">Registrar pago</button></form></td></tr>
+{% empty %}<tr><td colspan="5">Sin multas pendientes.</td></tr>{% endfor %}</table></div>
+<h2>Suspensiones vigentes</h2>
+<div class="tabla-scroll"><table><tr><th>Socio</th><th>Días</th><th>Desde</th><th>Hasta</th><th></th></tr>
+{% for s in suspensiones %}<tr><td>{{ s.socio.usuario.get_full_name }}</td><td>{{ s.dias }}</td><td>{{ s.fecha_inicio|date:"d-m-Y" }}</td><td>{{ s.fecha_fin|date:"d-m-Y" }}{% if s.fecha_fin < hoy %} (cumplida){% endif %}</td>
+<td><form method="post" action="{% url 'circulacion:suspension_levantar' s.pk %}">{% csrf_token %}<button class="chico secundario">Levantar</button></form></td></tr>
+{% empty %}<tr><td colspan="5">Sin suspensiones vigentes.</td></tr>{% endfor %}</table></div>
+{% endblock %}

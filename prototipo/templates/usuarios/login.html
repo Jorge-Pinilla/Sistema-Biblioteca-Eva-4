@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<section class="panel angosto">
+  <h1>Iniciar sesión</h1>
+  <form method="post" novalidate>{% include "parciales/form.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Ingresar</button>
+  </form>
+  <p><a href="{% url 'usuarios:password_reset' %}">¿Olvidaste tu contraseña?</a> · <a href="{% url 'usuarios:registro' %}">Solicitar registro como socio</a></p>
+  <p class="nota">Los socios ingresan con su correo electrónico.</p>
+</section>
+{% endblock %}

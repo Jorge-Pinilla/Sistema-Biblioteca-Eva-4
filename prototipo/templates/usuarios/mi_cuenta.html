@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<h1>Mi cuenta</h1>
+<p>{{ user.get_full_name }} · {{ user.email }} · {{ user.get_rol_display }}</p>
+{% if socio %}
+  {% if suspension %}<div class="mensaje warning">Estás suspendido hasta el {{ suspension.fecha_fin|date:"d-m-Y" }}.</div>{% endif %}
+  <h2>Mis préstamos</h2>
+  <div class="tabla-scroll"><table>
+    <tr><th>Título</th><th>Prestado</th><th>Vence</th><th>Estado</th><th></th></tr>
+    {% for p in prestamos %}
+    <tr>
+      <td>{{ p.ejemplar.titulo.nombre }}</td><td>{{ p.fecha_prestamo|date:"d-m-Y" }}</td><td>{{ p.fecha_vencimiento|date:"d-m-Y" }}</td>
+      <td>{% if not p.vigente %}Devuelto {{ p.fecha_devolucion|date:"d-m-Y" }}{% elif p.atrasado %}<span class="etiqueta roja">Atrasado</span>{% else %}<span class="etiqueta verde">Vigente</span>{% endif %}</td>
+      <td>{% if p.vigente and not p.atrasado %}<form method="post" action="{% url 'circulacion:prestamo_renovar' p.pk %}">{% csrf_token %}<button class="chico">Renovar</button></form>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Sin préstamos.</td></tr>{% endfor %}
+  </table></div>
+  <h2>Mis reservas</h2>
+  <div class="tabla-scroll"><table>
+    <tr><th>Título</th><th>Solicitada</th><th>Estado</th><th>Retirar antes de</th><th></th></tr>
+    {% for r in reservas %}
+    <tr><td>{{ r.titulo.nombre }}</td><td>{{ r.fecha_solicitud|date:"d-m-Y H:i" }}</td><td>{{ r.get_estado_display }}</td><td>{{ r.fecha_limite_retiro|date:"d-m-Y"|default:"—" }}</td>
+      <td>{% if r.estado == "PENDIENTE" or r.estado == "LISTA" %}<form method="post" action="{% url 'circulacion:reserva_cancelar' r.pk %}">{% csrf_token %}<button class="chico secundario">Cancelar</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">Sin reservas.</td></tr>{% endfor %}
+  </table></div>
+  <h2>Mis multas</h2>
+  <ul>{% for m in multas %}<li>${{ m.monto }} por {{ m.dias_atraso }} día(s) de atraso — {% if m.pagada %}pagada{% else %}<strong>pendiente</strong>{% endif %}</li>{% empty %}<li>Sin multas.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

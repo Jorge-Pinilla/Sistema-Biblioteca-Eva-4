@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Incidencia #{{ incidencia.pk }}{% endblock %}
+{% block contenido %}
+<h1>#{{ incidencia.pk }} {{ incidencia.titulo }}</h1>
+<dl class="ficha"><dt>Fecha</dt><dd>{{ incidencia.fecha|date:"d-m-Y H:i" }}</dd><dt>Estado</dt><dd>{{ incidencia.get_estado_display }}</dd>
+<dt>Página</dt><dd>{{ incidencia.pagina|default:"—" }}</dd><dt>Reportó</dt><dd>{{ incidencia.reportado_por.username|default:"—" }}</dd></dl>
+<h2>Descripción</h2><p class="texto">{{ incidencia.descripcion|linebreaksbr }}</p>
+<h2>Seguimiento</h2><pre class="texto">{{ incidencia.seguimiento|default:"Sin seguimiento." }}</pre>
+<section class="panel angosto"><h2>Agregar seguimiento</h2><form method="post" novalidate>{% include "parciales/form.html" %}<button>Guardar</button></form></section>
+{% endblock %}

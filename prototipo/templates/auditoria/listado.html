@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Registro de auditoría</h1>
+<form method="get" class="filtros">
+<select name="entidad"><option value="">Todas las entidades</option>{% for e in entidades %}<option value="{{ e }}" {% if e == entidad %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+<label>Desde <input type="date" name="desde" value="{{ desde }}"></label><label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label><button>Filtrar</button></form>
+<div class="tabla-scroll"><table><tr><th>Fecha y hora</th><th>Funcionario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr>
+{% for r in pagina %}<tr><td>{{ r.fecha_hora|date:"d-m-Y H:i:s" }}</td><td>{{ r.usuario.username|default:"sistema" }}</td><td>{{ r.accion }}</td><td>{{ r.entidad }} #{{ r.entidad_id }}</td><td>{{ r.detalle }}</td></tr>
+{% empty %}<tr><td colspan="5">Sin registros.</td></tr>{% endfor %}</table></div>
+{% include "parciales/paginacion.html" %}
+{% endblock %}

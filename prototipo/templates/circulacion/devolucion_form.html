@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar devolución{% endblock %}
+{% block contenido %}
+<section class="panel angosto"><h1>Registrar devolución</h1>
+<form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Registrar devolución</button></form>
+{% if resultado %}
+<div class="resultado">
+  <p><strong>{{ resultado.prestamo.ejemplar.titulo.nombre }}</strong> devuelto por {{ resultado.prestamo.socio.usuario.get_full_name }}.</p>
+  {% if resultado.multa %}<p class="mensaje warning">Atraso de {{ resultado.multa.dias_atraso }} día(s): multa de ${{ resultado.multa.monto }}.</p>{% endif %}
+  {% if resultado.suspension %}<p class="mensaje warning">Suspensión de {{ resultado.suspension.dias }} día(s) hasta el {{ resultado.suspension.fecha_fin|date:"d-m-Y" }}.</p>{% endif %}
+  {% if not resultado.multa and not resultado.suspension %}<p class="mensaje success">Devuelto dentro del plazo.</p>{% endif %}
+  <p>Estado del ejemplar: {{ resultado.prestamo.ejemplar.get_estado_display }}</p>
+</div>
+{% endif %}</section>
+{% endblock %}

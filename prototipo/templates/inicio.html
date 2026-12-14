@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="portada">
+  <h1>{% if user.is_authenticated %}Hola, {{ user.first_name|default:user.username }}{% else %}Biblioteca Municipal del Conocimiento{% endif %}</h1>
+  <p>Busca libros, revisa su disponibilidad y reserva desde cualquier dispositivo. El catálogo está abierto a todos, sin iniciar sesión.</p>
+  <form action="{% url 'catalogo:buscar' %}" method="get" class="busqueda-rapida" role="search">
+    <input type="search" name="q" placeholder="¿Qué libro buscas? Ej: Cien años de soledad" maxlength="100" aria-label="Buscar por título">
+    <button type="submit">{% include "parciales/icono.html" with n="buscar" %} Buscar</button>
+  </form>
+  <div class="estadisticas">
+    <div class="estadistica"><strong>{{ total_titulos }}</strong><span>títulos en el catálogo</span></div>
+    <div class="estadistica"><strong>{{ total_disponibles }}</strong><span>ejemplares disponibles</span></div>
+  </div>
+</section>
+
+{% if user.is_authenticated and user.es_personal %}
+<h2>Accesos rápidos</h2>
+<section class="tarjetas">
+  <a class="tarjeta" href="{% url 'circulacion:prestamo_registrar' %}"><span class="icono">{% include "parciales/icono.html" with n="prestamo" %}</span><strong>Registrar préstamo</strong><span>Solo RUT del socio y código del ejemplar</span></a>
+  <a class="tarjeta" href="{% url 'circulacion:devolucion' %}"><span class="icono">{% include "parciales/icono.html" with n="devolucion" %}</span><strong>Registrar devolución</strong><span>Calcula atrasos, multas y suspensiones</span></a>
+  <a class="tarjeta" href="{% url 'usuarios:socios' %}?estado=PENDIENTE"><span class="icono">{% include "parciales/icono.html" with n="credencial" %}</span><strong>Solicitudes de socios</strong><span>Revisa y aprueba nuevos registros</span></a>
+  <a class="tarjeta" href="{% url 'reportes:panel' %}"><span class="icono">{% include "parciales/icono.html" with n="reportes" %}</span><strong>Reportes</strong><span>Estadísticas e historial de préstamos</span></a>
+</section>
+{% elif user.is_authenticated %}
+<h2>¿Qué quieres hacer?</h2>
+<section class="tarjetas">
+  <a class="tarjeta" href="{% url 'catalogo:buscar' %}"><span class="icono">{% include "parciales/icono.html" with n="buscar" %}</span><strong>Buscar y reservar</strong><span>Reserva los libros que están prestados</span></a>
+  <a class="tarjeta" href="{% url 'usuarios:mi_cuenta' %}"><span class="icono">{% include "parciales/icono.html" with n="catalogo" %}</span><strong>Mis préstamos</strong><span>Renueva préstamos y revisa tus reservas</span></a>
+</section>
+{% else %}
+<h2>¿Cómo funciona?</h2>
+<section class="tarjetas">
+  <a class="tarjeta" href="{% url 'catalogo:buscar' %}"><span class="icono">{% include "parciales/icono.html" with n="buscar" %}</span><strong>1. Busca</strong><span>Filtra por título, autor, categoría o ISBN</span></a>
+  <a class="tarjeta" href="{% url 'usuarios:registro' %}"><span class="icono">{% include "parciales/icono.html" with n="credencial" %}</span><strong>2. Hazte socio</strong><span>Envía tu solicitud y la biblioteca la aprueba</span></a>
+  <a class="tarjeta" href="{% url 'usuarios:login' %}"><span class="icono">{% include "parciales/icono.html" with n="correo" %}</span><strong>3. Reserva</strong><span>Te avisamos por correo cuando el libro esté listo</span></a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Préstamos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Préstamos</h1><a class="boton" href="{% url 'circulacion:prestamo_registrar' %}">+ Préstamo</a></div>
+<nav class="pestanas">
+  <a href="?filtro=vigentes" {% if filtro == "vigentes" %}class="activa"{% endif %}>Vigentes</a>
+  <a href="?filtro=atrasados" {% if filtro == "atrasados" %}class="activa"{% endif %}>Atrasados</a>
+  <a href="?filtro=todos" {% if filtro == "todos" %}class="activa"{% endif %}>Todos</a>
+</nav>
+<div class="tabla-scroll"><table>
+<tr><th>Título</th><th>Ejemplar</th><th>Socio</th><th>Prestado</th><th>Vence</th><th>Renov.</th><th>Estado</th><th></th></tr>
+{% for p in pagina %}
+<tr><td>{{ p.ejemplar.titulo.nombre }}</td><td>{{ p.ejemplar.codigo }}</td><td><a href="{% url 'usuarios:socio_detalle' p.socio.pk %}">{{ p.socio.usuario.get_full_name }}</a></td>
+<td>{{ p.fecha_prestamo|date:"d-m-Y" }}</td><td>{{ p.fecha_vencimiento|date:"d-m-Y" }}</td><td>{{ p.renovaciones }}</td>
+<td>{% if not p.vigente %}Devuelto{% elif p.atrasado %}<span class="etiqueta roja">Atrasado</span>{% else %}<span class="etiqueta verde">Vigente</span>{% endif %}</td>
+<td class="acciones">{% if p.vigente %}
+  <form method="post" action="{% url 'circulacion:prestamo_devolver' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="chico">Devolver</button></form>
+  {% if not p.atrasado %}<form method="post" action="{% url 'circulacion:prestamo_renovar' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="chico secundario">Renovar</button></form>{% endif %}
+{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8">Sin préstamos.</td></tr>{% endfor %}
+</table></div>
+{% include "parciales/paginacion.html" with parametros="filtro="|add:filtro %}
+{% endblock %}

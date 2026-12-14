@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block titulo %}Error 403{% endblock %}
+{% block contenido %}
+<section class="error-pagina"><h1>Error 403</h1><p>No tiene permisos para acceder a esta página.</p><a class="boton" href="{% url 'inicio' %}">Volver al inicio</a></section>
+{% endblock %}

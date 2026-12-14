@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Correos enviados</h1>
+<form method="post" action="{% url 'circulacion:ejecutar_tareas' %}">{% csrf_token %}<button class="secundario">Ejecutar tareas programadas ahora</button></form></div>
+<div class="tabla-scroll"><table><tr><th>Fecha</th><th>Socio</th><th>Tipo</th><th>Asunto</th><th>Enviado</th></tr>
+{% for n in pagina %}<tr><td>{{ n.fecha_envio|date:"d-m-Y H:i" }}</td><td>{{ n.socio.usuario.email }}</td><td>{{ n.get_tipo_display }}</td><td>{{ n.asunto }}</td><td>{% if n.enviada %}Sí{% else %}Error{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Sin notificaciones.</td></tr>{% endfor %}</table></div>
+{% include "parciales/paginacion.html" %}
+{% endblock %}

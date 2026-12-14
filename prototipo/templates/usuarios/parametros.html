@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Parámetros{% endblock %}
+{% block contenido %}
+<section class="panel angosto"><h1>Parámetros de las reglas de negocio</h1>
+<p class="nota">Deje la multa o la suspensión en 0 si la biblioteca no aplica ese tipo de sanción.</p>
+<form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Guardar</button></form></section>
+{% endblock %}

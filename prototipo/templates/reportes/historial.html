@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<h1>Historial de préstamos</h1>
+<form method="get" class="filtros"><label>Desde <input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}"></label>
+<label>Hasta <input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></label><button>Filtrar</button>
+<a class="boton secundario" href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&formato=csv">Descargar CSV</a></form>
+<div class="tabla-scroll"><table><tr><th>Prestado</th><th>Vence</th><th>Devuelto</th><th>Título</th><th>Ejemplar</th><th>Socio</th><th>Registró</th></tr>
+{% for p in prestamos %}<tr><td>{{ p.fecha_prestamo|date:"d-m-Y" }}</td><td>{{ p.fecha_vencimiento|date:"d-m-Y" }}</td><td>{{ p.fecha_devolucion|date:"d-m-Y"|default:"—" }}</td>
+<td>{{ p.ejemplar.titulo.nombre }}</td><td>{{ p.ejemplar.codigo }}</td><td>{{ p.socio.usuario.get_full_name }}</td><td>{{ p.registrado_por.username }}</td></tr>
+{% empty %}<tr><td colspan="7">Sin préstamos en el período.</td></tr>{% endfor %}</table></div>
+{% endblock %}

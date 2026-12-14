@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Reservas{% endblock %}
+{% block contenido %}
+<h1>Reservas</h1>
+<nav class="pestanas"><a href="?estado=activas" {% if estado == "activas" %}class="activa"{% endif %}>Activas</a><a href="?estado=todas" {% if estado == "todas" %}class="activa"{% endif %}>Todas</a></nav>
+<div class="tabla-scroll"><table>
+<tr><th>Solicitud</th><th>Título</th><th>Socio</th><th>Estado</th><th>Ejemplar</th><th>Retiro hasta</th><th></th></tr>
+{% for r in pagina %}
+<tr><td>{{ r.fecha_solicitud|date:"d-m-Y H:i" }}</td><td>{{ r.titulo.nombre }}</td><td>{{ r.socio.usuario.get_full_name }}</td><td>{{ r.get_estado_display }}</td>
+<td>{{ r.ejemplar_asignado.codigo|default:"—" }}</td><td>{{ r.fecha_limite_retiro|date:"d-m-Y"|default:"—" }}</td>
+<td>{% if r.estado == "PENDIENTE" or r.estado == "LISTA" %}<form method="post" action="{% url 'circulacion:reserva_cancelar' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="chico secundario">Cancelar</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">Sin reservas.</td></tr>{% endfor %}
+</table></div>
+{% include "parciales/paginacion.html" with parametros="estado="|add:estado %}
+{% endblock %}

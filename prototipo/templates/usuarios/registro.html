@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Registro de socio{% endblock %}
+{% block contenido %}
+<section class="panel angosto">
+  <h1>Solicitud de registro como socio</h1>
+  <p class="nota">Tu cuenta quedará activa cuando un bibliotecario confirme la solicitud. Tus datos se usan solo para la gestión de la biblioteca.</p>
+  <form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Enviar solicitud</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Socio{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>{{ socio.usuario.get_full_name }}</h1>
+  <div class="acciones">
+    <a class="boton secundario" href="{% url 'usuarios:socio_editar' socio.pk %}">Editar</a>
+    {% if socio.estado == "PENDIENTE" %}<form method="post" action="{% url 'usuarios:socio_aprobar' socio.pk %}">{% csrf_token %}<button>Aprobar solicitud</button></form>{% endif %}
+    {% if socio.estado == "ACTIVO" %}<form method="post" action="{% url 'usuarios:socio_baja' socio.pk %}" onsubmit="return confirm('¿Dar de baja a este socio?');">{% csrf_token %}<button class="peligro">Dar de baja</button></form>{% endif %}
+  </div>
+</div>
+<dl class="ficha">
+  <dt>RUT</dt><dd>{{ socio.rut }}</dd><dt>Correo</dt><dd>{{ socio.usuario.email }}</dd>
+  <dt>Teléfono</dt><dd>{{ socio.usuario.telefono }}</dd><dt>Estado</dt><dd>{{ socio.get_estado_display }}</dd>
+  <dt>Registro</dt><dd>{{ socio.fecha_registro|date:"d-m-Y" }}</dd>
+</dl>
+<h2>Préstamos</h2>
+<div class="tabla-scroll"><table><tr><th>Título</th><th>Ejemplar</th><th>Vence</th><th>Devuelto</th></tr>
+{% for p in prestamos %}<tr><td>{{ p.ejemplar.titulo.nombre }}</td><td>{{ p.ejemplar.codigo }}</td><td>{{ p.fecha_vencimiento|date:"d-m-Y" }}</td><td>{{ p.fecha_devolucion|date:"d-m-Y"|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="4">Sin préstamos.</td></tr>{% endfor %}</table></div>
+<h2>Reservas activas</h2>
+<ul>{% for r in reservas %}<li>{{ r.titulo.nombre }} ({{ r.get_estado_display }})</li>{% empty %}<li>Sin reservas activas.</li>{% endfor %}</ul>
+<h2>Multas</h2>
+<ul>{% for m in multas %}<li>${{ m.monto }} — {% if m.pagada %}pagada el {{ m.fecha_pago|date:"d-m-Y" }}{% else %}pendiente
+  <form class="en-linea" method="post" action="{% url 'circulacion:multa_pagar' m.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="chico">Registrar pago</button></form>{% endif %}</li>
+{% empty %}<li>Sin multas.</li>{% endfor %}</ul>
+<h2>Suspensiones</h2>
+<ul>{% for s in suspensiones %}<li>{{ s.dias }} día(s), {{ s.fecha_inicio|date:"d-m-Y" }} al {{ s.fecha_fin|date:"d-m-Y" }} — {% if s.vigente %}vigente
+  <form class="en-linea" method="post" action="{% url 'circulacion:suspension_levantar' s.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="chico secundario">Levantar</button></form>{% else %}levantada{% endif %}</li>
+{% empty %}<li>Sin suspensiones.</li>{% endfor %}</ul>
+{% endblock %}

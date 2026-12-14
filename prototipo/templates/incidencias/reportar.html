@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar error{% endblock %}
+{% block contenido %}
+<section class="panel angosto"><h1>Reportar un error</h1>
+<form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Enviar reporte</button></form></section>
+{% endblock %}

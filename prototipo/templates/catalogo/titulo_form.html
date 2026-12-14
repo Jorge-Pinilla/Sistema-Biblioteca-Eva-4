@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }}{% endblock %}
+{% block contenido %}
+<section class="panel angosto"><h1>{{ accion }}</h1>
+<form method="post" novalidate>{% include "parciales/form.html" %}<button type="submit">Guardar</button></form></section>
+{% endblock %}

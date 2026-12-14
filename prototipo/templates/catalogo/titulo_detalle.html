@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>{{ titulo.nombre }}</h1>
+{% if user.is_authenticated and user.es_personal %}<div class="acciones">
+  <a class="boton secundario" href="{% url 'catalogo:titulo_editar' titulo.pk %}">Editar</a>
+  <a class="boton" href="{% url 'catalogo:ejemplar_crear' titulo.pk %}">+ Ejemplar</a>
+  <form method="post" action="{% url 'catalogo:titulo_eliminar' titulo.pk %}" onsubmit="return confirm('¿Eliminar este título?');">{% csrf_token %}<button class="peligro">Eliminar</button></form>
+</div>{% endif %}</div>
+<dl class="ficha"><dt>Autor</dt><dd>{{ titulo.autor }}</dd><dt>Categoría</dt><dd>{{ titulo.categoria }}</dd><dt>ISBN</dt><dd>{{ titulo.isbn }}</dd>
+{% if titulo.editorial %}<dt>Editorial</dt><dd>{{ titulo.editorial }}</dd>{% endif %}{% if titulo.anio %}<dt>Año</dt><dd>{{ titulo.anio }}</dd>{% endif %}</dl>
+
+{% if user.is_authenticated and user.es_socio %}
+  {% if reserva_activa %}
+    <p class="mensaje info">Tienes una reserva {{ reserva_activa.get_estado_display|lower }} para este título.</p>
+  {% elif hay_disponibles %}
+    <p class="mensaje info">Hay ejemplares disponibles: solicítalo en el mesón de la biblioteca.</p>
+  {% else %}
+    <form method="post" action="{% url 'circulacion:reserva_crear' titulo.pk %}">{% csrf_token %}<button>Reservar este libro</button></form>
+  {% endif %}
+{% elif not user.is_authenticated and not hay_disponibles %}
+  <p class="nota"><a href="{% url 'usuarios:login' %}?next={{ request.path|urlencode }}">Inicia sesión</a> como socio para reservarlo.</p>
+{% endif %}
+
+<h2>Ejemplares</h2>
+<div class="tabla-scroll"><table><tr><th>Código</th><th>Estado</th>{% if user.is_authenticated and user.es_personal %}<th>Ubicación</th><th>Acciones</th>{% endif %}</tr>
+{% for e in ejemplares %}
+<tr><td>{{ e.codigo }}</td><td>{{ e.get_estado_display }}</td>
+{% if user.is_authenticated and user.es_personal %}<td>{{ e.ubicacion }}</td><td class="acciones">
+  {% if e.estado != "PRESTADO" and e.estado != "RESERVADO" %}
+  <form method="post" action="{% url 'catalogo:ejemplar_estado' e.pk %}" class="en-linea">{% csrf_token %}
+    <select name="estado">{% for v, t in estado_form.fields.estado.choices %}<option value="{{ v }}" {% if v == e.estado %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <button class="chico secundario">Cambiar</button></form>
+  <form method="post" action="{% url 'catalogo:ejemplar_eliminar' e.pk %}" class="en-linea" onsubmit="return confirm('¿Eliminar el ejemplar?');">{% csrf_token %}<button class="chico peligro">Eliminar</button></form>
+  {% endif %}
+</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="4">Sin ejemplares registrados.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

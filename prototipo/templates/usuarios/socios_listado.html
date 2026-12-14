@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Socios{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Socios</h1><a class="boton" href="{% url 'usuarios:socio_crear' %}">+ Registrar socio</a></div>
+{% if pendientes %}<p class="mensaje info">Hay {{ pendientes }} solicitud(es) pendiente(s). <a href="?estado=PENDIENTE">Ver</a></p>{% endif %}
+<form method="get" class="filtros">
+  <input type="search" name="q" value="{{ q }}" placeholder="RUT, nombre o correo" maxlength="100">
+  <select name="estado"><option value="">Todos</option>{% for v, t in estados %}<option value="{{ v }}" {% if v == estado %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <button type="submit">Filtrar</button>
+</form>
+<div class="tabla-scroll"><table>
+  <tr><th>RUT</th><th>Nombre</th><th>Correo</th><th>Estado</th></tr>
+  {% for s in pagina %}
+  <tr><td><a href="{% url 'usuarios:socio_detalle' s.pk %}">{{ s.rut }}</a></td><td>{{ s.usuario.get_full_name }}</td><td>{{ s.usuario.email }}</td><td>{{ s.get_estado_display }}</td></tr>
+  {% empty %}<tr><td colspan="4">No hay socios.</td></tr>{% endfor %}
+</table></div>
+{% include "parciales/paginacion.html" %}
+{% endblock %}

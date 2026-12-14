@@ -1,0 +1,64 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b4226">
+  <title>{% block titulo %}Biblioteca{% endblock %} · Biblioteca Municipal del Conocimiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="{% url 'inicio' %}"><span class="marca-icono">{% include "parciales/icono.html" with n="marca" %}</span> Biblioteca Municipal</a>
+  {% if user.is_authenticated %}
+  <span class="usuario-chip">
+    <span>{{ user.first_name|default:user.username }} <span class="rol">· {% if user.is_superuser %}Administrador{% else %}{{ user.get_rol_display }}{% endif %}</span></span>
+    <form method="post" action="{% url 'usuarios:logout' %}" class="en-linea">{% csrf_token %}
+      <button class="chico secundario" type="submit">{% include "parciales/icono.html" with n="salir" %} Salir</button>
+    </form>
+  </span>
+  {% endif %}
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+  <label for="menu-toggle" class="menu-boton" aria-hidden="true">{% include "parciales/icono.html" with n="menu" %}</label>
+  <nav class="menu">
+    <a href="{% url 'catalogo:buscar' %}" {% if '/catalogo/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="catalogo" %} Catálogo</a>
+    {% if user.is_authenticated %}
+      {% if user.es_personal %}
+        <a href="{% url 'circulacion:prestamo_registrar' %}" {% if request.path == '/circulacion/prestamos/nuevo/' %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="prestamo" %} Préstamo</a>
+        <a href="{% url 'circulacion:devolucion' %}" {% if '/devoluciones/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="devolucion" %} Devolución</a>
+        <a href="{% url 'circulacion:prestamos' %}" {% if request.path == '/circulacion/prestamos/' %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="prestamos" %} Préstamos</a>
+        <a href="{% url 'circulacion:reservas' %}" {% if '/reservas/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="reservas" %} Reservas</a>
+        <a href="{% url 'circulacion:sanciones' %}" {% if '/sanciones/' in request.path or '/notificaciones/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="sanciones" %} Sanciones</a>
+        <a href="{% url 'usuarios:socios' %}" {% if '/socios/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="socios" %} Socios</a>
+        <a href="{% url 'reportes:panel' %}" {% if '/reportes/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="reportes" %} Reportes</a>
+        <a href="{% url 'incidencias:listado' %}" {% if '/incidencias/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="incidencias" %} Incidencias</a>
+      {% endif %}
+      {% if user.es_administrador %}
+        <a href="{% url 'usuarios:personal' %}" {% if '/personal/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="personal" %} Personal</a>
+        <a href="{% url 'usuarios:parametros' %}" {% if '/parametros/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="parametros" %} Parámetros</a>
+        <a href="{% url 'auditoria:listado' %}" {% if '/auditoria/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="auditoria" %} Auditoría</a>
+      {% endif %}
+      <a href="{% url 'usuarios:mi_cuenta' %}" {% if '/mi-cuenta/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="cuenta" %} Mi cuenta</a>
+    {% else %}
+      <a href="{% url 'usuarios:registro' %}" {% if '/registro/' in request.path %}class="activo"{% endif %}>{% include "parciales/icono.html" with n="registro" %} Hazte socio</a>
+      <a class="boton chico" href="{% url 'usuarios:login' %}">{% include "parciales/icono.html" with n="ingresar" %} Ingresar</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="contenedor">
+  {% if messages %}
+    <ul class="mensajes">
+      {% for m in messages %}<li class="mensaje {{ m.tags }}">{{ m }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">
+  © Biblioteca Municipal del Conocimiento · Sistema de Gestión de Biblioteca
+  {% if user.is_authenticated %} · <a href="{% url 'incidencias:reportar' %}?pagina={{ request.path|urlencode }}">Reportar un error</a>{% endif %}
+</footer>
+</body>
+</html>
